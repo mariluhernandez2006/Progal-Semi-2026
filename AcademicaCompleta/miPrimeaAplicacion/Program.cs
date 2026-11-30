@@ -15,7 +15,7 @@ namespace miPrimeaAplicacion
             // Se reutiliza la base de datos del proyecto que ya funciona en main.
             string carpetaDatos = Path.GetFullPath(Path.Combine(
                 AppDomain.CurrentDomain.BaseDirectory,
-                @"..\..\..\..\miPrimerproyecto\academica"));
+                @"..\..\..\miPrimerproyecto\academica"));
             string archivo = Path.Combine(carpetaDatos, "db_academica.mdf");
             if (!File.Exists(archivo))
             {
