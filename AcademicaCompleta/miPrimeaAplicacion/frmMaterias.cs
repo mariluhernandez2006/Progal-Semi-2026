@@ -37,12 +37,18 @@ namespace miPrimeaAplicacion
         {
             if (dt.Rows.Count > 0)
             {
+                if (posicion < 0 || posicion >= dt.Rows.Count) posicion = 0;
                 idMateria.Text = dt.Rows[posicion]["idMateria"].ToString();
                 txtCodigoMateria.Text = dt.Rows[posicion]["codigo"].ToString();
                 txtNombreMateria.Text = dt.Rows[posicion]["nombre"].ToString();
                 txtUvMateria.Text = dt.Rows[posicion]["uv"].ToString();
 
                 lblRegistrosMateria.Text = (posicion + 1) + " de " + dt.Rows.Count;
+            }
+            else
+            {
+                limpiarControles();
+                lblRegistrosMateria.Text = "0 de 0";
             }
         }
         private void limpiarControles()
@@ -60,6 +66,20 @@ namespace miPrimeaAplicacion
             btnEliminarMateria.Enabled = !estado;
             txtBuscarMaterias.Enabled = !estado;
         }
+        private bool ValidarDatos()
+        {
+            int uv;
+            if (string.IsNullOrWhiteSpace(txtCodigoMateria.Text) ||
+                string.IsNullOrWhiteSpace(txtNombreMateria.Text) ||
+                txtCodigoMateria.Text.Trim().Length > 25 ||
+                txtNombreMateria.Text.Trim().Length > 100 ||
+                !int.TryParse(txtUvMateria.Text, out uv) || uv <= 0)
+            {
+                MessageBox.Show("Ingresa código, nombre y unidades valorativas mayores que cero."); return false;
+            }
+            return true;
+        }
+
         private void btnAgregarMateria_Click(object sender, EventArgs e)
         {
             if (btnAgregarMateria.Text == "Agregar" || btnAgregarMateria.Text == "Nuevo"){
@@ -71,6 +91,7 @@ namespace miPrimeaAplicacion
 
                 activarDesactivarCtrls(true);
             }else{//Guardar
+                if (!ValidarDatos()) return;
                 String[] materias = { idMateria.Text, txtCodigoMateria.Text, txtNombreMateria.Text, txtUvMateria.Text };
                 String respuesta = objConexion.administrarDatosMaterias(materias, accion);
                 if (respuesta != "1"){
@@ -88,6 +109,7 @@ namespace miPrimeaAplicacion
         {
 
             if (btnModificarMateria.Text == "Modificar"){
+                if (dt.Rows.Count == 0) { MessageBox.Show("No hay registros para modificar."); return; }
                 btnAgregarMateria.Text = "Guardar";
                 btnModificarMateria.Text = "Cancelar";
                 activarDesactivarCtrls(true);
@@ -110,6 +132,7 @@ namespace miPrimeaAplicacion
         }
         private void btnUltimoMateria_Click(object sender, EventArgs e)
         {
+            if (dt.Rows.Count == 0) return;
             posicion = dt.Rows.Count - 1;
             mostrarDatos();
         }
@@ -130,6 +153,7 @@ namespace miPrimeaAplicacion
 
         private void btnEliminarMateria_Click(object sender, EventArgs e)
         {
+            if (dt.Rows.Count == 0) return;
             if (MessageBox.Show("Esta seguro de eliminar a " + txtNombreMateria.Text,
                 "Eliminando materias", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
@@ -173,7 +197,7 @@ namespace miPrimeaAplicacion
                 DataView dv = dt.DefaultView;
                 dv.RowFilter = "Convert(codigo, 'System.String') LIKE '%" + EscaparFiltro(valor) + "%' OR nombre LIKE '%" + EscaparFiltro(valor) + "%'";
                 grdDatosMaterias.DataSource = dv;
-                seleccionarMateria();
+                if (dv.Count > 0) seleccionarMateria();
             }
             catch (Exception ex)
             {
