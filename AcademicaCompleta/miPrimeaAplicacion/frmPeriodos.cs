@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
+using System;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Data.SqlClient;
 using System.Windows.Forms;
 
 namespace miPrimeaAplicacion
@@ -19,17 +14,50 @@ namespace miPrimeaAplicacion
 
         private void periodosBindingNavigatorSaveItem_Click(object sender, EventArgs e)
         {
-            this.Validate();
-            this.periodosBindingSource.EndEdit();
-            this.tableAdapterManager.UpdateAll(this.db_academicaDataSet);
+            try
+            {
+                this.Validate();
+                this.periodosBindingSource.EndEdit();
 
+                // Validar las filas antes de enviar los cambios a SQL Server.
+                foreach (DataRow fila in this.db_academicaDataSet.periodos.Rows)
+                {
+                    if (fila.RowState == DataRowState.Deleted) continue;
+                    if (fila.IsNull("fecha"))
+                    {
+                        MessageBox.Show("Debes indicar una fecha para cada período.");
+                        return;
+                    }
+                    if (!fila.IsNull("periodo") &&
+                        fila["periodo"].ToString().Trim().Length > 10)
+                    {
+                        MessageBox.Show("El período no puede superar 10 caracteres.");
+                        return;
+                    }
+                }
+
+                this.tableAdapterManager.UpdateAll(this.db_academicaDataSet);
+                this.periodosTableAdapter.Fill(this.db_academicaDataSet.periodos);
+                MessageBox.Show("Períodos guardados correctamente.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("No se pudieron guardar los períodos.\n\n" + ex.Message,
+                    "Error al guardar", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void frmPeriodos_Load(object sender, EventArgs e)
         {
-            // TODO: esta línea de código carga datos en la tabla 'db_academicaDataSet.periodos' Puede moverla o quitarla según sea necesario.
-            this.periodosTableAdapter.Fill(this.db_academicaDataSet.periodos);
-
+            try
+            {
+                this.periodosTableAdapter.Fill(this.db_academicaDataSet.periodos);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("No se pudieron cargar los períodos.\n\n" + ex.Message,
+                    "Error de base de datos", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }
