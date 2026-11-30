@@ -36,6 +36,7 @@ namespace miPrimeaAplicacion {
         private void mostrarDatos()
         {
             if (dt.Rows.Count > 0){
+                if (posicion < 0 || posicion >= dt.Rows.Count) posicion = 0;
                 idAlumno.Text = dt.Rows[posicion]["idAlumno"].ToString();
                 txtCodigoAlumno.Text = dt.Rows[posicion]["codigo"].ToString();
                 txtNombreAlumno.Text = dt.Rows[posicion]["nombre"].ToString();
@@ -44,6 +45,11 @@ namespace miPrimeaAplicacion {
                 txtEmailAlumno.Text = dt.Rows[posicion]["email"].ToString();
 
                 lblRegistrosAlumnos.Text = (posicion + 1) + " de " + dt.Rows.Count;
+            }
+            else
+            {
+                limpiarControles();
+                lblRegistrosAlumnos.Text = "0 de 0";
             }
         }
         private void limpiarControles()
@@ -63,6 +69,23 @@ namespace miPrimeaAplicacion {
             btnEliminarAlumno.Enabled = !estado;
             txtBuscarAlumnos.Enabled = !estado;
         }
+        private bool ValidarDatos()
+        {
+            if (string.IsNullOrWhiteSpace(txtCodigoAlumno.Text) || string.IsNullOrWhiteSpace(txtNombreAlumno.Text))
+            {
+                MessageBox.Show("Ingresa código y nombre."); return false;
+            }
+            if (txtCodigoAlumno.Text.Trim().Length > 25 ||
+                txtNombreAlumno.Text.Trim().Length > 100 ||
+                txtDireccionAlumno.Text.Trim().Length > 120 ||
+                txtTelefonoAlumno.Text.Trim().Length > 20 ||
+                txtEmailAlumno.Text.Trim().Length > 120)
+            {
+                MessageBox.Show("Hay datos más largos que el tamaño permitido."); return false;
+            }
+            return true;
+        }
+
         private void btnAgregarAlumno_Click(object sender, EventArgs e)
         {
             if (btnAgregarAlumno.Text == "Agregar" || btnAgregarAlumno.Text == "Nuevo"){
@@ -74,6 +97,7 @@ namespace miPrimeaAplicacion {
 
                 activarDesactivarCtrls(true);
             }else{//Guardar
+                if (!ValidarDatos()) return;
                 String[] alumnos = {
                     idAlumno.Text, txtCodigoAlumno.Text, txtNombreAlumno.Text, txtDireccionAlumno.Text,
                     txtTelefonoAlumno.Text, txtEmailAlumno.Text
@@ -92,6 +116,7 @@ namespace miPrimeaAplicacion {
         private void btnModificarALumno_Click(object sender, EventArgs e)
         {
             if (btnModificarALumno.Text == "Modificar"){
+                if (dt.Rows.Count == 0) { MessageBox.Show("No hay registros para modificar."); return; }
                 btnAgregarAlumno.Text = "Guardar";
                 btnModificarALumno.Text = "Cancelar";
                 activarDesactivarCtrls(true);
@@ -128,6 +153,7 @@ namespace miPrimeaAplicacion {
 
         private void btnUltimoAlumno_Click(object sender, EventArgs e)
         {
+            if (dt.Rows.Count == 0) return;
             posicion = dt.Rows.Count - 1;
             mostrarDatos();
         }
@@ -140,6 +166,7 @@ namespace miPrimeaAplicacion {
 
         private void btnEliminarAlumno_Click(object sender, EventArgs e)
         {
+            if (dt.Rows.Count == 0) return;
             if (MessageBox.Show("Esta seguro de eliminar a " + txtNombreAlumno.Text,
                 "Eliminando alumnos", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
@@ -179,7 +206,7 @@ namespace miPrimeaAplicacion {
                 DataView dv = dt.DefaultView;
                 dv.RowFilter = "Convert(codigo, 'System.String') LIKE '%" + EscaparFiltro(valor) + "%' OR nombre LIKE '%" + EscaparFiltro(valor) + "%'";
                 grdDatosAlumnos.DataSource = dv;
-                seleccionarAlumno();
+                if (dv.Count > 0) seleccionarAlumno();
             }
             catch (Exception ex)
             {
