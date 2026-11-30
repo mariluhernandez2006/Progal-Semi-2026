@@ -28,6 +28,7 @@ namespace miPrimeaAplicacion
             ds = objConexion.obtenerDatos();
             dt = ds.Tables["materias"];
             dt.PrimaryKey = new DataColumn[] { dt.Columns["idMateria"] };
+            posicion = dt.Rows.Count == 0 ? 0 : Math.Min(posicion, dt.Rows.Count - 1);
 
             grdDatosMaterias.DataSource = dt.DefaultView;
             mostrarDatos();
@@ -61,7 +62,7 @@ namespace miPrimeaAplicacion
         }
         private void btnAgregarMateria_Click(object sender, EventArgs e)
         {
-            if (btnAgregarMateria.Text == "Agregar"){
+            if (btnAgregarMateria.Text == "Agregar" || btnAgregarMateria.Text == "Nuevo"){
                 btnAgregarMateria.Text = "Guardar";
                 btnModificarMateria.Text = "Cancelar";
 
@@ -159,12 +160,18 @@ namespace miPrimeaAplicacion
                 MessageBox.Show(ex.Message);
             }
         }
+        private static string EscaparFiltro(string texto)
+        {
+            return (texto ?? "").Replace("'", "''").Replace("[", "[[]")
+                .Replace("%", "[%]").Replace("*", "[*]");
+        }
+
         private void filtrarDatos(String valor)
         {
             try
             {
                 DataView dv = dt.DefaultView;
-                dv.RowFilter = "Convert(codigo, 'System.String') like '%" + valor + "%' or nombre like '%" + valor + "%'";
+                dv.RowFilter = "Convert(codigo, 'System.String') LIKE '%" + EscaparFiltro(valor) + "%' OR nombre LIKE '%" + EscaparFiltro(valor) + "%'";
                 grdDatosMaterias.DataSource = dv;
                 seleccionarMateria();
             }
@@ -183,8 +190,12 @@ namespace miPrimeaAplicacion
                     return;
                 }
                 String id = grdDatosMaterias.CurrentRow.Cells["id"].Value.ToString();
-                posicion = dt.Rows.IndexOf(dt.Rows.Find(id));
-                mostrarDatos();
+                DataRow fila = dt.Rows.Find(id);
+                if (fila != null)
+                {
+                    posicion = dt.Rows.IndexOf(fila);
+                    mostrarDatos();
+                }
             }
             catch (Exception ex)
             {
