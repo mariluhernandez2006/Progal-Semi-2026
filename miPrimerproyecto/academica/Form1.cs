@@ -57,20 +57,61 @@ namespace academica
                 DataSourceUpdateMode.OnPropertyChanged);
         }
 
+        private void AsegurarTablaAlumnos(SqlConnection conexionSql)
+        {
+            const string crearTabla = @"
+IF OBJECT_ID(N'dbo.alumnos', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.alumnos
+    (
+        idAlumno INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+        codigo NVARCHAR(25) NOT NULL,
+        nombre NVARCHAR(100) NOT NULL,
+        direccion NVARCHAR(120) NULL,
+        telefono NVARCHAR(20) NULL,
+        email NVARCHAR(120) NULL
+    );
+END";
+
+            using (SqlCommand comando = new SqlCommand(crearTabla, conexionSql))
+            {
+                comando.ExecuteNonQuery();
+            }
+        }
+
         private void CargarAlumnos()
         {
             DataTable tabla = new DataTable();
 
-            using (SqlConnection conexionSql = conexion.ObtenerConexion())
-            using (SqlDataAdapter adaptador = new SqlDataAdapter(
-                "SELECT idAlumno, codigo, nombre, direccion, telefono, email " +
-                "FROM dbo.alumnos ORDER BY idAlumno",
-                conexionSql))
+            try
             {
-                adaptador.Fill(tabla);
-            }
+                using (SqlConnection conexionSql = conexion.ObtenerConexion())
+                {
+                    conexionSql.Open();
+                    AsegurarTablaAlumnos(conexionSql);
 
-            bsAlumnos.DataSource = tabla;
+                    using (SqlDataAdapter adaptador = new SqlDataAdapter(
+                        "SELECT idAlumno, codigo, nombre, direccion, telefono, email " +
+                        "FROM dbo.alumnos ORDER BY idAlumno",
+                        conexionSql))
+                    {
+                        adaptador.Fill(tabla);
+                    }
+                }
+
+                bsAlumnos.DataSource = tabla;
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show(
+                    "No se pudo acceder a la tabla alumnos de la base de datos. " +
+                    "Comprueba que el MDF correcto esté conectado y que tengas permisos.\n\n" +
+                    ex.Message,
+                    "Error de base de datos",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                bsAlumnos.DataSource = tabla;
+            }
         }
 
         private void btnagregar_Click(object sender, EventArgs e)
