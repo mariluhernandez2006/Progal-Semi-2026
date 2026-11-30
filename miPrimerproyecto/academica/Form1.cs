@@ -29,6 +29,10 @@ namespace academica
             CargarAlumnos();
 
             bindingNavigator1.BindingSource = bsAlumnos;
+            bindingNavigator1.AddNewItem = null;
+            bindingNavigator1.DeleteItem = null;
+            bindingNavigatorAddNewItem.Enabled = false;
+            bindingNavigatorDeleteItem.Enabled = false;
 
             txtcodigo.DataBindings.Clear();
             txtnombre.DataBindings.Clear();
@@ -114,69 +118,106 @@ END";
             }
         }
 
-        private void btnagregar_Click(object sender, EventArgs e)
+        private bool ValidarAlumno()
         {
             if (string.IsNullOrWhiteSpace(txtcodigo.Text) ||
                 string.IsNullOrWhiteSpace(txtnombre.Text))
             {
                 MessageBox.Show("Escribe el código y el nombre.");
-                return;
+                return false;
             }
 
-            using (SqlConnection conexionSql = conexion.ObtenerConexion())
-            using (SqlCommand comando = new SqlCommand(
-                "INSERT INTO dbo.alumnos " +
-                "(codigo, nombre, direccion, telefono, email) " +
-                "VALUES (@codigo, @nombre, @direccion, @telefono, @email)",
-                conexionSql))
+            if (txtcodigo.Text.Trim().Length > 25 ||
+                txtnombre.Text.Trim().Length > 100 ||
+                txtdireccion.Text.Trim().Length > 120 ||
+                txttelefono.Text.Trim().Length > 20 ||
+                txtemail.Text.Trim().Length > 120)
             {
-                comando.Parameters.AddWithValue("@codigo", txtcodigo.Text.Trim());
-                comando.Parameters.AddWithValue("@nombre", txtnombre.Text.Trim());
-                comando.Parameters.AddWithValue("@direccion", ValorONull(txtdireccion.Text));
-                comando.Parameters.AddWithValue("@telefono", ValorONull(txttelefono.Text));
-                comando.Parameters.AddWithValue("@email", ValorONull(txtemail.Text));
-
-                conexionSql.Open();
-                comando.ExecuteNonQuery();
+                MessageBox.Show("Revisa el tamaño de los datos: código máximo 25, " +
+                    "nombre 100, dirección 120, teléfono 20 y correo 120 caracteres.");
+                return false;
             }
 
-            CargarAlumnos();
-            bsAlumnos.MoveLast();
-            MessageBox.Show("Registro agregado.");
+            return true;
+        }
+
+        private void btnagregar_Click(object sender, EventArgs e)
+        {
+            if (!ValidarAlumno()) return;
+
+            try
+            {
+                using (SqlConnection conexionSql = conexion.ObtenerConexion())
+                using (SqlCommand comando = new SqlCommand(
+                    "INSERT INTO dbo.alumnos " +
+                    "(codigo, nombre, direccion, telefono, email) " +
+                    "VALUES (@codigo, @nombre, @direccion, @telefono, @email)",
+                    conexionSql))
+                {
+                    comando.Parameters.AddWithValue("@codigo", txtcodigo.Text.Trim());
+                    comando.Parameters.AddWithValue("@nombre", txtnombre.Text.Trim());
+                    comando.Parameters.AddWithValue("@direccion", ValorONull(txtdireccion.Text));
+                    comando.Parameters.AddWithValue("@telefono", ValorONull(txttelefono.Text));
+                    comando.Parameters.AddWithValue("@email", ValorONull(txtemail.Text));
+
+                    conexionSql.Open();
+                    comando.ExecuteNonQuery();
+                }
+
+                CargarAlumnos();
+                bsAlumnos.MoveLast();
+                MessageBox.Show("Registro agregado.");
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show("No se pudo agregar el alumno.\n\n" + ex.Message,
+                    "Error de base de datos", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnmodificar_Click(object sender, EventArgs e)
         {
             DataRowView registro = bsAlumnos.Current as DataRowView;
-
             if (registro == null)
             {
                 MessageBox.Show("No hay un registro seleccionado. Usa la barra de navegación.");
                 return;
             }
 
+            if (!ValidarAlumno()) return;
+
             int idAlumno = Convert.ToInt32(registro["idAlumno"]);
 
-            using (SqlConnection conexionSql = conexion.ObtenerConexion())
-            using (SqlCommand comando = new SqlCommand(
-                "UPDATE dbo.alumnos SET codigo = @codigo, nombre = @nombre, " +
-                "direccion = @direccion, telefono = @telefono, email = @email " +
-                "WHERE idAlumno = @idAlumno",
-                conexionSql))
+            try
             {
-                comando.Parameters.AddWithValue("@codigo", txtcodigo.Text.Trim());
-                comando.Parameters.AddWithValue("@nombre", txtnombre.Text.Trim());
-                comando.Parameters.AddWithValue("@direccion", ValorONull(txtdireccion.Text));
-                comando.Parameters.AddWithValue("@telefono", ValorONull(txttelefono.Text));
-                comando.Parameters.AddWithValue("@email", ValorONull(txtemail.Text));
-                comando.Parameters.AddWithValue("@idAlumno", idAlumno);
+                int filas;
+                using (SqlConnection conexionSql = conexion.ObtenerConexion())
+                using (SqlCommand comando = new SqlCommand(
+                    "UPDATE dbo.alumnos SET codigo = @codigo, nombre = @nombre, " +
+                    "direccion = @direccion, telefono = @telefono, email = @email " +
+                    "WHERE idAlumno = @idAlumno",
+                    conexionSql))
+                {
+                    comando.Parameters.AddWithValue("@codigo", txtcodigo.Text.Trim());
+                    comando.Parameters.AddWithValue("@nombre", txtnombre.Text.Trim());
+                    comando.Parameters.AddWithValue("@direccion", ValorONull(txtdireccion.Text));
+                    comando.Parameters.AddWithValue("@telefono", ValorONull(txttelefono.Text));
+                    comando.Parameters.AddWithValue("@email", ValorONull(txtemail.Text));
+                    comando.Parameters.AddWithValue("@idAlumno", idAlumno);
 
-                conexionSql.Open();
-                comando.ExecuteNonQuery();
+                    conexionSql.Open();
+                    filas = comando.ExecuteNonQuery();
+                }
+
+                CargarAlumnos();
+                MessageBox.Show(filas > 0 ? "Registro modificado." :
+                    "El registro seleccionado ya no existe en la base de datos.");
             }
-
-            CargarAlumnos();
-            MessageBox.Show("Registro modificado.");
+            catch (SqlException ex)
+            {
+                MessageBox.Show("No se pudo modificar el alumno.\n\n" + ex.Message,
+                    "Error de base de datos", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private object ValorONull(string texto)
