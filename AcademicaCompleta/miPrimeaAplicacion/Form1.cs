@@ -28,6 +28,7 @@ namespace miPrimeaAplicacion {
             ds = objConexion.obtenerDatos();
             dt = ds.Tables["alumnos"];
             dt.PrimaryKey = new DataColumn[] { dt.Columns["idAlumno"] };
+            posicion = dt.Rows.Count == 0 ? 0 : Math.Min(posicion, dt.Rows.Count - 1);
 
             grdDatosAlumnos.DataSource = dt.DefaultView;
             mostrarDatos();
@@ -64,7 +65,7 @@ namespace miPrimeaAplicacion {
         }
         private void btnAgregarAlumno_Click(object sender, EventArgs e)
         {
-            if (btnAgregarAlumno.Text == "Agregar"){
+            if (btnAgregarAlumno.Text == "Agregar" || btnAgregarAlumno.Text == "Nuevo"){
                 btnAgregarAlumno.Text = "Guardar";
                 btnModificarALumno.Text = "Cancelar";
 
@@ -165,12 +166,18 @@ namespace miPrimeaAplicacion {
                 MessageBox.Show(ex.Message);
             }
         }
+        private static string EscaparFiltro(string texto)
+        {
+            return (texto ?? "").Replace("'", "''").Replace("[", "[[]")
+                .Replace("%", "[%]").Replace("*", "[*]");
+        }
+
         private void filtrarDatos(String valor)
         {
             try
             {
                 DataView dv = dt.DefaultView;
-                dv.RowFilter = "codigo like '%"+valor+"%' or nombre like '%" + valor + "%'";
+                dv.RowFilter = "Convert(codigo, 'System.String') LIKE '%" + EscaparFiltro(valor) + "%' OR nombre LIKE '%" + EscaparFiltro(valor) + "%'";
                 grdDatosAlumnos.DataSource = dv;
                 seleccionarAlumno();
             }
@@ -188,8 +195,12 @@ namespace miPrimeaAplicacion {
                     return;
                 }
                 String id = grdDatosAlumnos.CurrentRow.Cells["id"].Value.ToString();
-                posicion = dt.Rows.IndexOf(dt.Rows.Find(id));
-                mostrarDatos();
+                DataRow fila = dt.Rows.Find(id);
+                if (fila != null)
+                {
+                    posicion = dt.Rows.IndexOf(fila);
+                    mostrarDatos();
+                }
             }catch(Exception ex)
             {
                 MessageBox.Show(ex.Message);
