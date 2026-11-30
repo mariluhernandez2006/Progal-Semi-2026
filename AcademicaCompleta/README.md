@@ -1,14 +1,25 @@
 # Académica Completa
 
-Versión integrada del proyecto de escritorio, con formularios **Principal**, **Alumnos**, **Materias** y **Períodos**, sin nombres personales.
+Esta versión conserva los formularios de referencia (Principal, Alumnos, Materias y Períodos) con sus recursos y controles originales, y corrige el acceso a SQL Server y validaciones básicas.
 
-## Cómo abrirlo
+## Abrir en Visual Studio
 
-1. Clona o actualiza la rama `main` de este repositorio.
-2. Abre `AcademicaCompleta/miPrimeaAplicacion.sln` con Visual Studio y la carga de desarrollo de escritorio .NET.
-3. Compila y ejecuta. Se abre el menú principal.
-4. Conserva `miPrimerproyecto/academica/db_academica.mdf` en su lugar. Esta versión utiliza ese MDF directamente y no crea copias.
+1. Clonar el repositorio completo o ejecutar **Git > Pull** en la carpeta local ya clonada.
+2. Abrir **AcademicaCompleta/miPrimeaAplicacion.sln**. No confundir con las soluciones de Estadistica o ProyectoBase.
+3. Compilar con Ctrl+Mayús+B y ejecutar con F5.
+4. El programa busca **miPrimerproyecto/academica/db_academica.mdf** en el repositorio. Si no lo encuentra, permite elegir un archivo MDF desde la computadora.
+5. En el menú principal abrir **Alumnos**, **Materias** y **Períodos**.
 
-La aplicación crea `alumnos`, `materias` y `periodos` solo cuando faltan y no borra las existentes. La tabla de períodos usa columnas `idPeriodo`, `fecha`, `periodo`.
+## Funciones incluidas
 
-**Nota:** si tu MDF tiene una estructura distinta, puede requerir ajuste. Los datos y el proyecto sencillo original permanecen intactos. Los formularios se copiaron con su diseño original de referencia; se corrigió el acceso a SQL para usar parámetros.
+- Alumnos: agregar, modificar, eliminar con confirmación, navegar y buscar
+- Materias: agregar, modificar, eliminar con confirmación, navegar y buscar
+- Períodos: cargar y guardar registros con su barra de navegación
+- LocalDB: crear tablas alumnos, materias y periodos **solo si faltan**
+
+## Advertencias importantes
+
+- La app puede crear tablas nuevas dentro del MDF seleccionado. Antes de hacer pruebas con información importante, haz una copia de seguridad del archivo con SQL Server cerrado.
+- Esta corrección se realizó sobre el código en GitHub, no se ha ejecutado con tu Visual Studio ni tu SQL Server local.
+- El proyecto original de referencia tiene un esquema de base de datos que puede diferir del MDF del proyecto. Si aparece un error sobre nombres o tipos de columnas, comparte el texto exacto del error antes de modificar tablas existentes.
+- Los proyectos **Estadistica**, **ProyectoBase** y **AplicacionWeb** están disponibles por separado en la rama `main`; no forman una única solución y requieren sus propias pruebas.
