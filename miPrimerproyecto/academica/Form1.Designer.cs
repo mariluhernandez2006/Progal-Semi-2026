@@ -325,6 +325,78 @@ namespace academica
             this.Controls.Add(this.label1);
             this.Name = "Form1";
             this.Text = "Form1";
+
+            // Presentación renovada del formulario, sin cambiar nombres ni eventos.
+            this.BackColor = System.Drawing.Color.FromArgb(244, 248, 252);
+            this.ClientSize = new System.Drawing.Size(700, 505);
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.MaximizeBox = false;
+            this.Text = "Académica - Gestión de alumnos";
+            this.Font = new System.Drawing.Font("Segoe UI", 10F);
+
+            this.label1.Text = "GESTIÓN DE ALUMNOS";
+            this.label1.Location = new System.Drawing.Point(48, 25);
+            this.label1.AutoSize = true;
+            this.label1.Font = new System.Drawing.Font("Segoe UI", 19F, System.Drawing.FontStyle.Bold);
+            this.label1.ForeColor = System.Drawing.Color.FromArgb(26, 61, 103);
+
+            this.label2.Text = "Código";
+            this.label3.Text = "Nombre";
+            this.label4.Text = "Dirección";
+            this.label5.Text = "Teléfono";
+            this.label6.Text = "Correo";
+            System.Windows.Forms.Label[] etiquetas = {
+                this.label2, this.label3, this.label4, this.label5, this.label6
+            };
+            for (int i = 0; i < etiquetas.Length; i++)
+            {
+                etiquetas[i].Location = new System.Drawing.Point(52, 110 + i * 52);
+                etiquetas[i].AutoSize = true;
+                etiquetas[i].Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+                etiquetas[i].ForeColor = System.Drawing.Color.FromArgb(51, 71, 92);
+            }
+
+            System.Windows.Forms.TextBox[] campos = {
+                this.txtcodigo, this.txtnombre, this.txtdireccion,
+                this.txttelefono, this.txtemail
+            };
+            for (int i = 0; i < campos.Length; i++)
+            {
+                campos[i].Location = new System.Drawing.Point(185, 106 + i * 52);
+                campos[i].Size = new System.Drawing.Size(445, 31);
+                campos[i].Font = new System.Drawing.Font("Segoe UI", 11F);
+                campos[i].BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+                campos[i].BackColor = System.Drawing.Color.White;
+            }
+
+            this.label7.Visible = false;
+            this.label8.Visible = false;
+
+            this.btnagregar.Location = new System.Drawing.Point(185, 388);
+            this.btnagregar.Size = new System.Drawing.Size(175, 46);
+            this.btnagregar.Text = "AGREGAR";
+            this.btnagregar.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnagregar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnagregar.FlatAppearance.BorderSize = 0;
+            this.btnagregar.BackColor = System.Drawing.Color.FromArgb(25, 118, 93);
+            this.btnagregar.ForeColor = System.Drawing.Color.White;
+            this.btnagregar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnagregar.UseVisualStyleBackColor = false;
+
+            this.btnmodificar.Location = new System.Drawing.Point(375, 388);
+            this.btnmodificar.Size = new System.Drawing.Size(175, 46);
+            this.btnmodificar.Text = "MODIFICAR";
+            this.btnmodificar.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnmodificar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnmodificar.FlatAppearance.BorderSize = 0;
+            this.btnmodificar.BackColor = System.Drawing.Color.FromArgb(37, 88, 148);
+            this.btnmodificar.ForeColor = System.Drawing.Color.White;
+            this.btnmodificar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnmodificar.UseVisualStyleBackColor = false;
+
+            this.bindingNavigator1.BackColor = System.Drawing.Color.FromArgb(226, 236, 247);
+            this.bindingNavigator1.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
             this.Load += new System.EventHandler(this.Form1_Load);
             ((System.ComponentModel.ISupportInitialize)(this.bindingNavigator1)).EndInit();
             this.bindingNavigator1.ResumeLayout(false);
