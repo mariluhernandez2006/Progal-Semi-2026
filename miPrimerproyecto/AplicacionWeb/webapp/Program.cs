@@ -20,6 +20,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 app.UseStaticFiles();
+app.MapGet("/", () => Results.Redirect("/views/index.html"));
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
