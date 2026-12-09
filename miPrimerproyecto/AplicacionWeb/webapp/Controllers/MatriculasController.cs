@@ -4,7 +4,8 @@ using webapp.Models;
 [ApiController, Route("api/[controller]")]
 public class MatriculasController(MyDbContext db) : ControllerBase {
  public record Datos(int idAlumno,int idPeriodo,DateTime fecha);
- [HttpGet, HttpGet("buscar")] public async Task<IActionResult> Listar(string? buscar) {
+ [HttpGet, HttpGet("buscar")] public async Task<IActionResult> Listar([FromQuery] MatriculaBusquedaParametros parametros) {
+  var buscar=parametros.buscar;
   var q=db.Matriculas.Include(m=>m.alumno).Include(m=>m.periodo).AsQueryable();
   if(!string.IsNullOrWhiteSpace(buscar))q=q.Where(m=>m.alumno!.nombre.Contains(buscar)||m.alumno.codigo.Contains(buscar)||m.periodo!.periodo.Contains(buscar));
   return Ok(await q.OrderByDescending(m=>m.fecha).ToListAsync());

@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", e => {
 
 function abrirVentana(form) {
     if (!form) return;
+    if (form === "busqueda_matricula") { abrirConsultaMatricula(); return; }
     if (form === "periodo" || form === "matricula") { abrirModuloAcademico(form); return; }
     let $ventana = $(`#${form}`); //#alumno, #materia, #docente, etc.
     if ($ventana.find("form").length > 0) {
@@ -142,6 +143,7 @@ function configurarModuloAcademico(host, tipo) {
         }
     }
     const ejecutar = async fn => { try { await fn(); } catch (e) { informar(e.message, true); } };
+    host._editar = editar;
     host._actualizar = () => ejecutar(async () => { await actualizarCombos(); if (!consulta.hidden) await listar(); });
     form.addEventListener("submit", e => {
         e.preventDefault();
@@ -154,8 +156,59 @@ function configurarModuloAcademico(host, tipo) {
         });
     });
     host.querySelector("[data-nuevo]").onclick = nuevo;
-    host.querySelector("[data-buscar]").onclick = () => ejecutar(async () => { consulta.hidden = false; await listar(); });
+    host.querySelector("[data-buscar]").onclick = () => ejecutar(async () => { if (!periodo) { await abrirConsultaMatricula(); return; } consulta.hidden = false; await listar(); });
     filtro.addEventListener("input", () => ejecutar(listar));
     host.querySelector(".btn-close").onclick = () => $(host).hide();
     nuevo();
+}
+
+async function abrirConsultaMatricula() {
+    const host = document.getElementById("busqueda_matricula");
+    if (!host) return;
+    try {
+        if (!host._listar) {
+            const respuesta = await fetch("/views/busqueda_matricula.html");
+            if (!respuesta.ok) throw new Error("No se pudo abrir la consulta");
+            host.innerHTML = await respuesta.text();
+            const filtro = host.querySelector("[data-filtro]");
+            const estado = host.querySelector('[role="status"]');
+            const tbody = host.querySelector("tbody");
+            let version = 0;
+            host._listar = async () => {
+                const v = ++version;
+                try {
+                    const datos = await apiAcademica("/api/Matriculas/buscar?buscar=" + encodeURIComponent(filtro.value));
+                    if (v !== version) return;
+                    tbody.replaceChildren();
+                    for (const m of datos) {
+                        const tr = tbody.insertRow();
+                        for (const valor of [m.alumno?.nombre || "", m.periodo?.periodo || "", String(m.fecha || "").slice(0,10)]) tr.insertCell().textContent = valor;
+                        const acciones = tr.insertCell();
+                        const editar = document.createElement("button");
+                        editar.type = "button"; editar.className = "btn btn-outline-primary btn-sm"; editar.textContent = "Modificar";
+                        editar.onclick = async () => {
+                            await abrirModuloAcademico("matricula");
+                            const formulario = document.getElementById("matricula");
+                            if (formulario._editar) { formulario._editar(m); $(host).hide(); }
+                        };
+                        const borrar = document.createElement("button");
+                        borrar.type = "button"; borrar.className = "btn btn-outline-danger btn-sm"; borrar.textContent = "Eliminar";
+                        borrar.onclick = async () => {
+                            if (!confirm("¿Eliminar esta matrícula?")) return;
+                            try { await apiAcademica("/api/Matriculas/" + m.idMatricula, "DELETE"); await host._listar(); }
+                            catch (e) { estado.textContent = e.message; }
+                        };
+                        acciones.append(editar, " ", borrar);
+                    }
+                    estado.textContent = datos.length ? "" : "No hay matrículas para mostrar.";
+                } catch (e) { estado.textContent = e.message; }
+            };
+            filtro.addEventListener("input", host._listar);
+            host.querySelector(".btn-close").onclick = () => $(host).hide();
+            if ($.fn.draggable) $(host).draggable({handle:".card-header"});
+        }
+        host.hidden = false;
+        $(host).show();
+        await host._listar();
+    } catch (e) { alert(e.message); }
 }

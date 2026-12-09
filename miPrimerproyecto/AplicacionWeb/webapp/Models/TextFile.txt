@@ -1,0 +1,20 @@
+-- Esquema de referencia para SQL Server. Ejecutar en db_webacademica.
+-- Si las tablas ya existen, comprobar su estructura antes de modificarla.
+IF OBJECT_ID(N'dbo.Periodos', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Periodos (
+        idPeriodo INT IDENTITY(1,1) PRIMARY KEY,
+        fecha DATE NOT NULL,
+        periodo NVARCHAR(25) NOT NULL
+    );
+END;
+IF OBJECT_ID(N'dbo.Matriculas', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Matriculas (
+        idMatricula INT IDENTITY(1,1) PRIMARY KEY,
+        idAlumno INT NOT NULL REFERENCES dbo.Alumnos(idAlumno),
+        idPeriodo INT NOT NULL REFERENCES dbo.Periodos(idPeriodo),
+        fecha DATE NOT NULL,
+        CONSTRAINT UQ_Matricula_Alumno_Periodo UNIQUE(idAlumno,idPeriodo)
+    );
+END;

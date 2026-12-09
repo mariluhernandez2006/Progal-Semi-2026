@@ -3,7 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using webapp.Models;
 [ApiController, Route("api/[controller]")]
 public class PeriodosController(MyDbContext db) : ControllerBase {
- [HttpGet, HttpGet("buscar")] public async Task<IActionResult> Listar(string? buscar) {
+ [HttpGet, HttpGet("buscar")] public async Task<IActionResult> Listar([FromQuery] PeriodoBusquedaParametro parametros) {
+  var buscar=parametros.buscar;
   return Ok(await db.Periodos.Where(p=>string.IsNullOrEmpty(buscar)||p.periodo.Contains(buscar)).OrderBy(p=>p.fecha).ToListAsync());
  }
  [HttpPost] public async Task<IActionResult> Crear(Periodo p) {
